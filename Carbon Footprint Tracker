@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(CarbonFootprintApp());
+
+class CarbonFootprintApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Carbon Footprint Tracker',
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+      ),
+      home: CarbonFootprintHomePage(),
+    );
+  }
+}
+
+class CarbonFootprintHomePage extends StatefulWidget {
+  @override
+  _CarbonFootprintHomePageState createState() =>
+      _CarbonFootprintHomePageState();
+}
+
+class _CarbonFootprintHomePageState extends State<CarbonFootprintHomePage> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController _carKmController = TextEditingController();
+  final TextEditingController _electricityKwhController = TextEditingController();
+  final TextEditingController _meatKgController = TextEditingController();
+
+  double _totalCarbonFootprint = 0.0;
+
+  static const double co2PerKmCar = 0.271; 
+  static const double co2PerKwhElectricity = 0.475; 
+  static const double co2PerKgMeat = 27.0; 
+
+  void _calculateCarbonFootprint() {
+    if (_formKey.currentState?.validate() ?? false) {
+      final double carKm = double.tryParse(_carKmController.text) ?? 0.0;
+      final double electricityKwh = double.tryParse(_electricityKwhController.text) ?? 0.0;
+      final double meatKg = double.tryParse(_meatKgController.text) ?? 0.0;
+
+      final double carEmissions = carKm * co2PerKmCar;
+      final double electricityEmissions = electricityKwh * co2PerKwhElectricity;
+      final double meatEmissions = meatKg * co2PerKgMeat;
+
+      setState(() {
+        _totalCarbonFootprint = carEmissions + electricityEmissions + meatEmissions;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _carKmController.dispose();
+    _electricityKwhController.dispose();
+    _meatKgController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Carbon Footprint Tracker'),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              children: [
+                Text(
+                  'Enter your monthly usage:',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 16),
+                TextFormField(
+                  controller: _carKmController,
+                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                      labelText: 'Car travel distance (km)',
+                      border: OutlineInputBorder()),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter car travel distance';
+                    }
+                    if (double.tryParse(value) == null) {
+                      return 'Please enter a valid number';
+                    }
+                    if (double.parse(value) < 0) {
+                      return 'Value cannot be negative';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 16),
+                TextFormField(
+                  controller: _electricityKwhController,
+                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                      labelText: 'Electricity consumption (kWh)',
+                      border: OutlineInputBorder()),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter electricity consumption';
+                    }
+                    if (double.tryParse(value) == null) {
+                      return 'Please enter a valid number';
+                    }
+                    if (double.parse(value) < 0) {
+                      return 'Value cannot be negative';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 16),
+                TextFormField(
+                  controller: _meatKgController,
+                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                      labelText: 'Meat consumption (kg per month)',
+                      border: OutlineInputBorder()),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter meat consumption';
+                    }
+                    if (double.tryParse(value) == null) {
+                      return 'Please enter a valid number';
+                    }
+                    if (double.parse(value) < 0) {
+                      return 'Value cannot be negative';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 24),
+                ElevatedButton(
+                    onPressed: _calculateCarbonFootprint,
+                    child: Text('Calculate')),
+                SizedBox(height: 24),
+                if (_totalCarbonFootprint > 0)
+                  Center(
+                    child: Text(
+                      'Total Carbon Footprint: ${_totalCarbonFootprint.toStringAsFixed(2)} kg CO₂',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.green[700]),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ));
+  }
+}
